@@ -4,17 +4,22 @@ Usa Node.js 26 y un servidor con disco persistente. Desde la carpeta que contien
 
 ## Acceso
 
-En una instalación nueva ejecuta `npm run admin` una vez y guarda la contraseña que aparece en la terminal. El usuario es `admin`. Al repetir el comando se reemplazan la contraseña y la clave de firma, y se invalidan todas las sesiones. El servidor guarda una sal aleatoria y el hash PBKDF2-HMAC-SHA256 con 600 000 iteraciones en storage/admin.json. Las sesiones duran ocho horas. Usa HTTPS en producción y conserva el encabezado Host original si hay un proxy.
+Importa [database/admin.sql](database/admin.sql) en la misma base del catálogo. Para crear el usuario admin o restablecer su contraseña desde la carpeta del proyecto, usa uno de estos comandos.
+
+- `npm run admin` aplica una nueva contraseña aleatoria a la base definida en DATABASE_URL.
+- `npm run admin -- --sql` genera un archivo SQL privado en tu carpeta de usuario. Importa ese archivo en phpMyAdmin para aplicar el cambio. Funciona sin conexión desde la terminal a MySQL.
+
+Guarda la nueva contraseña que se muestra en la terminal. Cada cambio genera una nueva sal y clave de sesión e invalida las sesiones anteriores. La tabla administradores guarda el hash PBKDF2-HMAC-SHA256 con 600 000 iteraciones. El hash no permite recuperar la contraseña original. Las sesiones duran ocho horas. Protege los archivos de recuperación y nunca los subas a Git.
 
 ## Base de datos
 
-La web usa MySQL 8. Inicia MySQL en Laragon antes de arrancar la web. En una instalación nueva crea la base ghmetal con utf8mb4, selecciónala e importa [database/schema.sql](database/schema.sql). El usuario de la aplicación requiere SELECT, INSERT, UPDATE y DELETE solo en ghmetal. Configura la conexión en .env.local y reinicia Next.js.
+La web usa MySQL o MariaDB. Si usas Laragon, inicia MySQL antes de arrancar la web. En una instalación nueva crea la base ghmetal con utf8mb4, selecciónala e importa [database/schema.sql](database/schema.sql). El usuario de la aplicación requiere SELECT, INSERT, UPDATE y DELETE solo en ghmetal. Configura la conexión en .env.local y reinicia Next.js.
 
 ```dotenv
 DATABASE_URL=mysql://usuario:clave@127.0.0.1:3306/ghmetal
 ```
 
-Las tablas son canciones, packs y descargas. La web no cambia a SQLite si falla la conexión. Codifica los caracteres especiales de la contraseña para URL. Respalda MySQL y storage/download juntos. No publiques .env.local ni storage.
+El catálogo usa canciones, packs y descargas. El login usa administradores. La web no cambia a SQLite si falla la conexión. Codifica los caracteres especiales de la contraseña para URL. Respalda MySQL y storage/download juntos. No publiques .env.local ni storage.
 
 ## Publicación
 
@@ -34,4 +39,5 @@ El servidor consulta el enlace registrado según la sección y el ID. Transmite 
 Marca elementos en ambas vistas o selecciona todos los resultados de una búsqueda. El gestor entrega el archivo original o prepara un ZIP en el navegador para varias descargas. Cerrar el panel permite seguir navegando. Recargar la pestaña pierde la cola. Vaciar libera los archivos retenidos. Para lotes grandes usa grupos más pequeños según la memoria disponible y la cuota de Drive.
 
 Ejecuta node --test scripts/downloads.test.mjs para probar el gestor con respuestas simuladas.
+
 

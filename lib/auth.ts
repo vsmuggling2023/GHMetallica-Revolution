@@ -1,11 +1,22 @@
 import { createHmac, pbkdf2, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { storage } from "./db";
-const account = async () =>
-  JSON.parse(await readFile(path.join(storage, "admin.json"), "utf8"));
+import type { RowDataPacket } from "mysql2";
+import { databasePool } from "./db";
+
+interface Admin extends RowDataPacket {
+  salt: string;
+  password_hash: string;
+  clave_sesion: string;
+}
+async function account() {
+  const [rows] = await databasePool().execute<Admin[]>(
+    "SELECT salt, password_hash, clave_sesion FROM administradores WHERE usuario = ?",
+    ["admin"],
+  );
+  return rows[0];
+}
+
 const sign = (expires: string, key: string) =>
   createHmac("sha256", key).update(expires).digest("hex");
 const same = (a: string, b: string) =>
@@ -14,18 +25,24 @@ const same = (a: string, b: string) =>
 export async function signedIn() {
   const value = (await cookies()).get("gh_session")?.value;
   if (!value) return false;
-  const [expires, sig] = value.split(".");
-  return (
-    Number(expires) > Date.now() &&
-    !!sig &&
-    same(sig, sign(expires, (await account()).key))
-  );
+  const [expires, sig, extra] = value.split(".");
+  if (
+    !sig ||
+    extra !== undefined ||
+    !/^\d{13}$/.test(expires) ||
+    Number(expires) <= Date.now()
+  )
+    return false;
+  const admin = await account();
+  return !!admin && same(sig, sign(expires, admin.clave_sesion));
 }
 let failures = 0,
   until = 0;
 export async function login(user: string, password: string, secure: boolean) {
   if (Date.now() < until) return false;
-  const { salt, hash, key } = await account();
+  const admin = await account();
+  if (!admin) return false;
+  const { salt, password_hash: hash, clave_sesion: key } = admin;
   const check = await promisify(pbkdf2)(password, salt, 600000, 32, "sha256");
   if (!same(check.toString("hex"), hash) || user !== "admin") {
     if (++failures >= 5) {

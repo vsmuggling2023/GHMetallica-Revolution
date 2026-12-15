@@ -10,13 +10,17 @@ export const downloads = path.join(storage, "download");
 
 const shared = globalThis as typeof globalThis & { ghPool?: mysql.Pool };
 
-export async function db() {
+export function databasePool() {
   const url = process.env.DATABASE_URL;
   if (!url?.startsWith("mysql://")) {
     throw new Error("Configura DATABASE_URL para MySQL en .env.local");
   }
 
-  const pool = (shared.ghPool ??= mysql.createPool(url));
+  return (shared.ghPool ??= mysql.createPool(url));
+}
+
+export async function db() {
+  const pool = databasePool();
   return async function query(sql: string, args: (string | number)[] = []) {
     const [rows] = await pool.execute(sql, args);
     return Array.isArray(rows)
