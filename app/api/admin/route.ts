@@ -4,7 +4,7 @@ import { login, signedIn } from "@/lib/auth";
 import { db, downloads } from "@/lib/db";
 import { fields, Section } from "@/lib/catalog";
 import { randomUUID } from "node:crypto";
-import { unlink, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -106,6 +106,7 @@ export async function POST(req: Request) {
             /* turbopackIgnore: true */ downloads,
             data.archivo,
           );
+          await mkdir(downloads, { recursive: true });
           await writeFile(target, Buffer.from(await file.arrayBuffer()), {
             flag: "wx",
           });
