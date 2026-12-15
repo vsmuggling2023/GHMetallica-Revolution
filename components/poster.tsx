@@ -1,5 +1,6 @@
 "use client";
 import { useLanguage } from "./language";
+import PosterVideo from "./poster-video";
 import { Direct } from "./downloads";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,6 +19,7 @@ export default function Poster({
   return (
     <main className="home">
       <section className="poster">
+        <PosterVideo />
         <div className="wrap">
           <div className="bill">
             <h1>
