@@ -1,6 +1,17 @@
-import Catalog from "@/components/catalog";
+import Setlist from "./setlist";
 import { list } from "@/lib/db";
 export const dynamic = "force-dynamic";
-export default async function Songs() {
-  return <Catalog section="canciones" rows={await list("canciones")} />;
+
+export default async function Songs({
+  searchParams,
+}: {
+  searchParams: Promise<{ demo?: string }>;
+}) {
+  const rows = await list("canciones");
+  return (
+    <Setlist
+      rows={rows}
+      preview={!rows.length && (await searchParams).demo === "1"}
+    />
+  );
 }

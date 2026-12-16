@@ -49,84 +49,38 @@ export default function Catalog({
         </label>
       </div>
       <Selection rows={results} />
-      {songs ? (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th aria-label={t("Seleccionar", "Select")} />
-                <th>{t("Canción", "Song")}</th>
-                <th>{t("Artista", "Artist")}</th>
-                <th>Charter</th>
-                <th>
-                  <span className="sr-only">{t("Descarga", "Download")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <Pick row={r} />
-                  </td>
-                  <td>
-                    <div className="flex items-center gap-4">
-                      <Image
-                        unoptimized
-                        width={54}
-                        height={54}
-                        alt=""
-                        src={r.imagen!}
-                      />
-                      <strong>{r.cancion}</strong>
-                    </div>
-                  </td>
-                  <td>{r.artista}</td>
-                  <td>{r.charter}</td>
-                  <td>
-                    <Direct className="mini" row={r}>
-                      <Download size={18} /> {t("Descargar", "Download")}
-                    </Direct>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="packs">
-          {results.map((r) => (
-            <article key={r.id}>
-              <Image
-                unoptimized
-                src={r.imagen!}
-                alt=""
-                width={480}
-                height={480}
-              />
-              <label className="pickPack">
-                <Pick row={r} />
-                <strong>{r.nombre}</strong>
-              </label>
-              <details>
-                <summary>{t("Lista de canciones", "Track list")}</summary>
-                <ol>
-                  {r.lista_canciones
-                    ?.split("\n")
-                    .filter((line) => line.trim())
-                    .map((track, i) => (
-                      <li key={i}>{track}</li>
-                    ))}
-                </ol>
-              </details>
-              <Direct className="btn" row={r}>
-                <Download size={18} />
-                {t("Descargar pack", "Download pack")}
-              </Direct>
-            </article>
-          ))}
-        </div>
-      )}
+      <div className="packs">
+        {results.map((r) => (
+          <article key={r.id}>
+            <Image
+              unoptimized
+              src={r.imagen!}
+              alt=""
+              width={480}
+              height={480}
+            />
+            <label className="pickPack">
+              <Pick row={r} />
+              <strong>{r.nombre}</strong>
+            </label>
+            <details>
+              <summary>{t("Lista de canciones", "Track list")}</summary>
+              <ol>
+                {r.lista_canciones
+                  ?.split("\n")
+                  .filter((line) => line.trim())
+                  .map((track, i) => (
+                    <li key={i}>{track}</li>
+                  ))}
+              </ol>
+            </details>
+            <Direct className="btn" row={r}>
+              <Download size={18} />
+              {t("Descargar pack", "Download pack")}
+            </Direct>
+          </article>
+        ))}
+      </div>
       {!results.length && (
         <div className="empty">
           {rows.length

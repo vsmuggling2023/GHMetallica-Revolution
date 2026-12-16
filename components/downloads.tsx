@@ -22,7 +22,7 @@ type Manager = {
   start: (rows?: Item[]) => void;
 };
 const Context = createContext<Manager | null>(null);
-function useManager() {
+export function useManager() {
   return useContext(Context)!;
 }
 export function QueueButton() {

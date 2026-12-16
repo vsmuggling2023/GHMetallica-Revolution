@@ -1,7 +1,7 @@
-import { createHmac, pbkdf2, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { verifyPassword } from "./password";
 import { cookies } from "next/headers";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket, ResultSetHeader } from "mysql2";
 import { databasePool } from "./db";
 
 interface Admin extends RowDataPacket {
@@ -42,9 +42,12 @@ export async function login(user: string, password: string, secure: boolean) {
   if (Date.now() < until) return false;
   const admin = await account();
   if (!admin) return false;
-  const { salt, password_hash: hash, clave_sesion: key } = admin;
-  const check = await promisify(pbkdf2)(password, salt, 600000, 32, "sha256");
-  if (!same(check.toString("hex"), hash) || user !== "admin") {
+  const verified = await verifyPassword(
+    password,
+    admin.password_hash,
+    admin.salt,
+  );
+  if (!verified || user !== "admin") {
     if (++failures >= 5) {
       until = Date.now() + 30000;
       failures = 0;
@@ -52,6 +55,23 @@ export async function login(user: string, password: string, secure: boolean) {
     return false;
   }
   failures = 0;
+  let key = admin.clave_sesion;
+  if (verified.upgrade) {
+    const [result] = await databasePool().execute<ResultSetHeader>(
+      "UPDATE administradores SET password_hash=?, salt=?, clave_sesion=? WHERE usuario=? AND password_hash=? AND salt=? AND clave_sesion=?",
+      [
+        verified.hash,
+        verified.salt,
+        verified.key,
+        user,
+        admin.password_hash,
+        admin.salt,
+        admin.clave_sesion,
+      ],
+    );
+    if (result.affectedRows !== 1) return false;
+    key = verified.key;
+  }
   const expires = String(Date.now() + 8 * 3600000);
   (await cookies()).set("gh_session", expires + "." + sign(expires, key), {
     httpOnly: true,

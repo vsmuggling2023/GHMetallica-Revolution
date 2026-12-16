@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     if (action === "login") {
       return (await login(
         value("usuario"),
-        value("password"),
+        String(form.get("password") ?? ""),
         origin.startsWith("https:"),
       ))
         ? ok()
