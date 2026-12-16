@@ -2,31 +2,16 @@
 import { useState, useRef, useMemo, useEffect, useEffectEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowUp, Search, Skull, Download } from "lucide-react";
+import { ArrowDown, ArrowUp, Search, Download } from "lucide-react";
 import { useLanguage } from "@/components/language";
 import { useManager, Pick, Direct } from "@/components/downloads";
 import type { Item } from "@/lib/catalog";
 import styles from "./setlist.module.css";
 
-const sample: Item[] = [
-  ["A Rite of Passage (Live in Santiago)", "Dream Theater, 2026"],
-  ["Ace of Spades", "Motörhead, 2008"],
-  ["Albatross", "Corrosion of Conformity, 1994"],
-  ["All Nightmare Long", "Metallica, 2008"],
-  ["Am I Evil?", "Diamond Head, 1982"],
-  ["Armed and Ready", "Michael Schenker Group, 1980"],
-  ["Battery", "Metallica, 1986"],
-].map(([cancion, artista], i) => ({ id: i + 1, cancion, artista }));
 const fold = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-export default function Setlist({
-  rows,
-  preview,
-}: {
-  rows: Item[];
-  preview: boolean;
-}) {
+export default function Setlist({ rows }: { rows: Item[] }) {
   const { t, english } = useLanguage();
   const { items, busy, toggle, start, show } = useManager();
   const [filter, search] = useState("");
@@ -52,7 +37,7 @@ export default function Setlist({
       sensitivity: "base",
       numeric: true,
     }).compare;
-    return (preview ? sample : rows)
+    return rows
       .filter((r) =>
         fold([r.cancion, r.artista, r.charter].join(" ")).includes(query),
       )
@@ -61,7 +46,7 @@ export default function Setlist({
           (artist ? compare(a.artista!, b.artista!) : 0) ||
           compare(a.cancion!, b.cancion!),
       );
-  }, [filter, artist, rows, preview, english]);
+  }, [filter, artist, rows, english]);
   const index = Math.max(
     0,
     results.findIndex((r) => r.id === active),
@@ -130,9 +115,7 @@ export default function Setlist({
       <div className={styles.paper}>
         <h1>{t("Repertorio", "Setlist")}</h1>
         <div className={styles.stripe}>
-          {preview
-            ? t("Ejemplo · Guitar Hero", "Sample · Guitar Hero")
-            : "Guitar Hero"}
+          {t("Descarga de canciones", "Song downloads")}
         </div>
         <div className={styles.tools}>
           <label>
@@ -158,7 +141,7 @@ export default function Setlist({
               }}
             />
           </label>
-          {!preview && !!rows.length && (
+          {!!rows.length && (
             <button
               disabled={busy || !results.length}
               onClick={() => toggle(results, !all)}
@@ -185,7 +168,6 @@ export default function Setlist({
               e.key === " " &&
               target.hasAttribute("data-track") &&
               !e.repeat &&
-              !preview &&
               !busy
             ) {
               e.preventDefault();
@@ -203,7 +185,7 @@ export default function Setlist({
                   >
                     <td>
                       <div className={styles.row}>
-                        {!preview && <Pick row={r} />}
+                        <Pick row={r} />
                         <button
                           data-track
                           tabIndex={i === index ? 0 : -1}
@@ -213,32 +195,24 @@ export default function Setlist({
                         >
                           {r.cancion}: <span>{r.artista}</span>
                         </button>
-                        {i === index &&
-                          (preview ? (
-                            <div className={styles.skulls} aria-hidden="true">
-                              {[0, 1, 2, 3, 4].map((n) => (
-                                <Skull key={n} />
-                              ))}
-                            </div>
-                          ) : (
-                            <div className={styles.meta}>
-                              <Skull aria-hidden size={26} />
-                              {r.imagen && (
-                                <Image
-                                  src={r.imagen}
-                                  width={48}
-                                  height={48}
-                                  unoptimized
-                                  alt=""
-                                />
-                              )}
-                              <span>Charter · {r.charter}</span>
-                              <Direct row={r} className={styles.get}>
-                                <Download size={16} />
-                                {t("Descargar", "Download")}
-                              </Direct>
-                            </div>
-                          ))}
+                        {i === index && (
+                          <div className={styles.meta}>
+                            {r.imagen && (
+                              <Image
+                                src={r.imagen}
+                                width={48}
+                                height={48}
+                                unoptimized
+                                alt=""
+                              />
+                            )}
+                            <span>Charter · {r.charter}</span>
+                            <Direct row={r} className={styles.get}>
+                              <Download size={16} />
+                              {t("Descargar", "Download")}
+                            </Direct>
+                          </div>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -247,20 +221,15 @@ export default function Setlist({
             </table>
           ) : (
             <div className={styles.empty}>
-              <Skull size={58} strokeWidth={1.6} />
               <p>
-                {rows.length || preview
+                {rows.length
                   ? t("Sin resultados", "No results")
                   : t("Aún no hay canciones", "No songs yet")}
               </p>
-              {rows.length || preview ? (
+              {rows.length > 0 && (
                 <button onClick={() => search("")}>
                   {t("Limpiar búsqueda", "Clear search")}
                 </button>
-              ) : (
-                <Link href="/canciones?demo=1">
-                  {t("Ver repertorio de ejemplo", "Preview sample setlist")}
-                </Link>
               )}
             </div>
           )}
@@ -295,20 +264,14 @@ export default function Setlist({
         )}
       </div>
       <div className={styles.controls}>
-        {preview ? (
-          <Link href="/canciones">
-            {t("Salir del ejemplo", "Exit preview")}
-          </Link>
-        ) : (
-          <button
-            disabled={!current || busy}
-            onClick={() => toggle([current], !marked(current))}
-          >
-            {current && marked(current)
-              ? t("Quitar canción", "Remove song")
-              : t("Añadir canción", "Add song")}
-          </button>
-        )}
+        <button
+          disabled={!current || busy}
+          onClick={() => toggle([current], !marked(current))}
+        >
+          {current && marked(current)
+            ? t("Quitar de descargas", "Remove from downloads")
+            : t("Añadir a descargas", "Add to downloads")}
+        </button>
         <Link href="/">{t("Atrás", "Back")}</Link>
         <button
           aria-pressed={artist}

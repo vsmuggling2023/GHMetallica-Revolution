@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #bba883 url(/ghmbackground.png) 13% center/cover no-repeat;
+  background: #bba883 url(/ghmbackground.png) right center/270% 100% no-repeat;
   color: #181511;
   min-height: calc(100svh - 72px);
   padding: 0 0 24px;
@@ -50,7 +50,7 @@
   inset: 0 10% -40px;
   background:
     linear-gradient(90deg, #8b744777, #efe5ceab 14%, #fffae8c4 90%, #ecdabaaa),
-    url(/ghmbackground.png) 81% center/260% 165%;
+    url(/ghmbackground.png) right center/270% 165%;
   background-blend-mode: screen, normal;
   box-shadow: -26px 0 26px #34200766;
   transform: rotate(-0.5deg);
@@ -227,8 +227,7 @@
   transform: rotate(-0.4deg);
   mask-image: url(/setlist-stroke.svg);
 }
-.meta,
-.skulls {
+.meta {
   display: flex;
   width: 100%;
   align-items: center;
@@ -254,28 +253,6 @@
   background: #16110e;
   padding: 7px 14px;
   font: 17px var(--handwriting);
-}
-.skulls svg {
-  width: clamp(32px, 3.3vw, 60px);
-  height: auto;
-  fill: #e5dbc8;
-  stroke: #140c09;
-  stroke-width: 1.8;
-}
-.skulls svg:nth-child(2) {
-  fill: #c6bcaa;
-  transform: rotate(-9deg);
-}
-.skulls svg:nth-child(3) {
-  fill: #e9a191;
-  transform: rotate(8deg);
-}
-.skulls svg:nth-child(4) {
-  fill: #ce8076;
-}
-.skulls svg:last-child {
-  fill: #a6392b;
-  transform: rotate(-6deg);
 }
 .rail {
   position: absolute;
@@ -341,7 +318,6 @@
   background: #d54a40d9;
   mask-image: url(/setlist-stroke.svg);
 }
-.empty a,
 .empty button {
   text-decoration: underline;
   text-underline-offset: 5px;
@@ -420,7 +396,7 @@
 @media (max-width: 600px) {
   .stage {
     min-height: calc(100svh - 118px);
-    background-position: 35% center;
+    background-position: right center;
     padding-bottom: 14px;
   }
   .paper {
@@ -464,8 +440,7 @@
   .active .row {
     padding: 7px 0;
   }
-  .meta,
-  .skulls {
+  .meta {
     gap: 6px;
     padding: 4px 0 8px;
   }
@@ -527,9 +502,6 @@
 }
 @media (max-width: 850px) {
   .keys {
-    display: none;
-  }
-  .meta > svg {
     display: none;
   }
 }
