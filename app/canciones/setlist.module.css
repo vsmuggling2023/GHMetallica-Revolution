@@ -533,14 +533,6 @@
   text-decoration: underline;
   color: #140e0b;
 }
-.preview iframe {
-  display: block;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  margin-top: 9px;
-  background: #171515;
-}
 @media (max-width: 600px) {
   .preview {
     width: 100%;

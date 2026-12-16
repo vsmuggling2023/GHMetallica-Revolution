@@ -31,7 +31,11 @@ export async function GET(req: Request) {
     const { results } = await res.json();
     const match = findTrack(results, artista!, cancion!, override || "");
     return Response.json(match, {
-      headers: { "Cache-Control": "public, max-age=120, s-maxage=1800" },
+      headers: {
+        "Cache-Control": match
+          ? "public, max-age=120, s-maxage=1800"
+          : "no-store",
+      },
     });
   } catch {
     return Response.json(null, { status: 503 });

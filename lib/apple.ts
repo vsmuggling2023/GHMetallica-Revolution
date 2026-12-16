@@ -44,9 +44,8 @@ export function findTrack(
     if (url.hostname !== "music.apple.com" || url.protocol !== "https:")
       continue;
     url.searchParams.delete("uo");
-    const link = url.href;
-    url.hostname = "embed.music.apple.com";
-    return { link, embed: url.href };
+    if (!track.previewUrl.startsWith("https://")) continue;
+    return { link: url.href, previewUrl: track.previewUrl };
   }
   return null;
 }

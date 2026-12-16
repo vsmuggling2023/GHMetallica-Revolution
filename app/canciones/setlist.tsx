@@ -215,7 +215,13 @@ export default function Setlist({ rows }: { rows: Item[] }) {
                               </Direct>
                             </div>
                             <SongPreview
-                              key={r.id}
+                              key={JSON.stringify([
+                                r.id,
+                                r.apple_music_id,
+                                r.artista,
+                                r.cancion,
+                              ])}
+                              appleId={r.apple_music_id}
                               id={r.id}
                               title={r.artista + " – " + r.cancion}
                             />
