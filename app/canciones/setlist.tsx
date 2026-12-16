@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Search, Download } from "lucide-react";
 import { useLanguage } from "@/components/language";
 import { useManager, Pick, Direct } from "@/components/downloads";
 import type { Item } from "@/lib/catalog";
+import SongPreview from "./song-preview";
 import styles from "./setlist.module.css";
 
 const fold = (s: string) =>
@@ -196,22 +197,29 @@ export default function Setlist({ rows }: { rows: Item[] }) {
                           {r.cancion}: <span>{r.artista}</span>
                         </button>
                         {i === index && (
-                          <div className={styles.meta}>
-                            {r.imagen && (
-                              <Image
-                                src={r.imagen}
-                                width={48}
-                                height={48}
-                                unoptimized
-                                alt=""
-                              />
-                            )}
-                            <span>Charter · {r.charter}</span>
-                            <Direct row={r} className={styles.get}>
-                              <Download size={16} />
-                              {t("Descargar", "Download")}
-                            </Direct>
-                          </div>
+                          <>
+                            <div className={styles.meta}>
+                              {r.imagen && (
+                                <Image
+                                  src={r.imagen}
+                                  width={48}
+                                  height={48}
+                                  unoptimized
+                                  alt=""
+                                />
+                              )}
+                              <span>Charter · {r.charter}</span>
+                              <Direct row={r} className={styles.get}>
+                                <Download size={16} />
+                                {t("Descargar", "Download")}
+                              </Direct>
+                            </div>
+                            <SongPreview
+                              key={r.id}
+                              id={r.id}
+                              title={r.artista + " – " + r.cancion}
+                            />
+                          </>
                         )}
                       </div>
                     </td>

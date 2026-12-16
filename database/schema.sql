@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS canciones (
   cancion VARCHAR(200) NOT NULL,
   charter VARCHAR(200) NOT NULL,
   link_descarga VARCHAR(2048) NOT NULL,
+  apple_music_id VARCHAR(16) NOT NULL DEFAULT '',
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -26,3 +27,4 @@ CREATE TABLE IF NOT EXISTS descargas (
   PRIMARY KEY (id),
   UNIQUE KEY unique_archivo (archivo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

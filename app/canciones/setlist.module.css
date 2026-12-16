@@ -505,3 +505,49 @@
     display: none;
   }
 }
+
+.preview {
+  width: 92%;
+  margin: 0 auto 10px;
+  color: #140e0b;
+  font:
+    700 14px/1.4 "Segoe UI",
+    sans-serif;
+}
+.preview > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid #160e094a;
+  padding-top: 8px;
+}
+.preview button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.preview a:hover,
+.preview button:hover {
+  text-decoration: underline;
+  color: #140e0b;
+}
+.preview iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  margin-top: 9px;
+  background: #171515;
+}
+@media (max-width: 600px) {
+  .preview {
+    width: 100%;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .preview > div {
+    gap: 4px;
+  }
+}

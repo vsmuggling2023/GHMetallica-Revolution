@@ -7,6 +7,7 @@ export type Section = keyof typeof fields;
 export type Item = {
   id: number;
   imagen?: string;
+  apple_music_id?: string;
   peso?: number;
   archivo?: string;
 } & Partial<Record<(typeof fields)[Section][number], string>>;

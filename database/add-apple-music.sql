@@ -1,0 +1,1 @@
+ALTER TABLE canciones ADD COLUMN apple_music_id VARCHAR(16) NOT NULL DEFAULT '';

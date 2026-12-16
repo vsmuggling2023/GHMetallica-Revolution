@@ -1,3 +1,4 @@
+import { appleId } from "@/lib/apple";
 import { driveFile, driveError } from "@/lib/drive";
 import { cookies } from "next/headers";
 import { login, signedIn } from "@/lib/auth";
@@ -86,6 +87,12 @@ export async function POST(req: Request) {
         if (field.includes("descarga") && !driveFile(input))
           return fail(driveError);
         data[field] = input;
+      }
+      if (section === "canciones" && form.has("apple_music_id")) {
+        const input = value("apple_music_id");
+        const id = input ? appleId(input) : "";
+        if (id === null) return fail("Enlace de Apple Music inválido.");
+        data.apple_music_id = id;
       }
       const file = form.get("file");
       if (file instanceof File && file.size) {

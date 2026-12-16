@@ -169,6 +169,22 @@ export default function Panel({
             {names[section]}
           </h3>
           <input type="hidden" name="id" value={item.id} />
+          {section === "canciones" && (
+            <label>
+              {t(
+                "Apple Music · Enlace o ID de la canción (opcional)",
+                "Apple Music · Song URL or ID (optional)",
+              )}
+              <input
+                name="apple_music_id"
+                defaultValue={item.apple_music_id}
+                placeholder={t(
+                  "Vacío para buscar por artista y canción",
+                  "Leave blank to search by artist and song",
+                )}
+              />
+            </label>
+          )}
           {fields[section].map((k) => (
             <label key={k}>
               {labels[k]}

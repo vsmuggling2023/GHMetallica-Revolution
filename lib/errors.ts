@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   "Sección inválida.": "Invalid section.",
   "ID inválido.": "Invalid ID.",
   "No se encontró el registro.": "Entry not found.",
+  "Enlace de Apple Music inválido.": "Invalid Apple Music track link.",
   [driveError]: "Use a public Google Drive file link, not a folder.",
   "Sube un EXE o ZIP válido de hasta 256 MB.":
     "Upload a valid EXE or ZIP up to 256 MB.",
