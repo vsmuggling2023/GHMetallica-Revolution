@@ -62,7 +62,7 @@ export default function Header() {
           aria-label="Discord"
           href={
             process.env.NEXT_PUBLIC_DISCORD_URL ||
-            "https://discord.gg/XQtM5TmNs8"
+            "https://discord.gg/XBXRaeecB"
           }
           target="_blank"
           rel="noopener noreferrer"
